@@ -1,4 +1,4 @@
-const CACHE = "text-report-generator-v1.1.2";
+const CACHE = "text-report-generator-v1.1.3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,12 +6,12 @@ const APP_SHELL = [
   "./app.js",
   "./manifest.json",
   "./favicon.ico",
-  "./icons/favicon-32.png",
-  "./icons/apple-touch-icon.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-192.png",
-  "./icons/icon-maskable-512.png"
+  "./favicon-32.png",
+  "./apple-touch-icon.png",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-maskable-192.png",
+  "./icon-maskable-512.png"
 ];
 
 self.addEventListener("install", event => {
