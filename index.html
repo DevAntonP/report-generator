@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1769aa">
+  <meta name="description" content="Офлайн-генератор текстових звітів">
+  <title>Генератор звітів</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div><h1>Генератор звітів</h1><p id="headerSubtitle">Створення звіту</p></div>
+    <button id="installButton" class="icon-button hidden" type="button" aria-label="Встановити застосунок">⬇</button>
+  </header>
+
+  <main class="app-main">
+    <section id="view-report" class="view active" aria-labelledby="nav-report">
+      <div class="card"><label class="field-label" for="templateSelect">Шаблон</label><select id="templateSelect" class="control"></select></div>
+      <div id="reportForm" class="stack"></div>
+      <div class="action-grid"><button id="generateButton" class="button primary" type="button">Згенерувати</button><button id="newReportButton" class="button" type="button">Новий звіт</button></div>
+      <div class="card">
+        <label class="field-label" for="reportOutput">Готовий текст</label>
+        <textarea id="reportOutput" class="control report-output" rows="10" readonly placeholder="Тут з’явиться готовий звіт"></textarea>
+        <div class="action-grid"><button id="copyButton" class="button" type="button">Копіювати</button><button id="shareButton" class="button" type="button">Поділитися</button></div>
+      </div>
+    </section>
+
+    <section id="view-fields" class="view" aria-labelledby="nav-fields">
+      <div class="section-heading"><div><h2>Поля</h2><p>Типи, значення та порядок спільні для всіх шаблонів.</p></div><button id="addFieldButton" class="button primary compact" type="button">Додати</button></div>
+      <div id="fieldsList" class="stack"></div>
+    </section>
+
+    <section id="view-templates" class="view" aria-labelledby="nav-templates">
+      <div class="section-heading"><div><h2>Шаблони</h2><p>Шаблон визначає поля, власний порядок і значення за замовчуванням. Його можна створити як копію існуючого.</p></div><button id="addTemplateButton" class="button primary compact" type="button">Додати</button></div>
+      <div id="templatesList" class="stack"></div>
+    </section>
+
+    <section id="view-history" class="view" aria-labelledby="nav-history">
+      <div class="section-heading"><div><h2>Історія</h2><p>Останні 200 згенерованих звітів.</p></div><button id="clearHistoryButton" class="button danger compact" type="button">Очистити</button></div>
+      <div id="historyList" class="stack"></div>
+    </section>
+
+    <section id="view-settings" class="view" aria-labelledby="nav-settings">
+      <div class="card stack">
+        <h2>Налаштування</h2>
+        <label class="field-label" for="themeSelect">Тема</label>
+        <select id="themeSelect" class="control"><option value="system">Як у системі</option><option value="light">Світла</option><option value="dark">Темна</option></select>
+        <label class="switch-row"><span><strong>Автоматично копіювати</strong><small>Після генерації текст одразу потрапить у буфер.</small></span><input id="autoCopyCheckbox" type="checkbox"></label>
+        <label class="switch-row"><span><strong>Новий звіт після «Поділитися»</strong><small>Очистити форму, повернути default та оновити час.</small></span><input id="resetAfterShareCheckbox" type="checkbox"></label>
+        <label class="switch-row"><span><strong>Швидкі кнопки</strong><small>Для списків із п’ятьма значеннями або менше.</small></span><input id="quickButtonsCheckbox" type="checkbox"></label>
+      </div>
+      <div class="card stack"><h2>Резервна копія</h2><p class="muted">Містить поля, шаблони, налаштування та історію.</p><div class="action-grid"><button id="exportButton" class="button" type="button">Експорт</button><label class="button file-button">Імпорт<input id="importInput" type="file" accept="application/json,.json"></label></div></div>
+      <div class="card stack"><h2>Застосунок</h2><button id="installSettingsButton" class="button hidden" type="button">Встановити на пристрій</button><button id="resetAppButton" class="button danger" type="button">Скинути всі дані</button><p class="muted">Версія 1.1.0 · без сервера, збірки та бібліотек.</p></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Головна навігація">
+    <button id="nav-report" class="nav-button active" data-view="report" type="button"><span>📝</span><small>Звіт</small></button>
+    <button id="nav-fields" class="nav-button" data-view="fields" type="button"><span>📋</span><small>Поля</small></button>
+    <button id="nav-templates" class="nav-button" data-view="templates" type="button"><span>🧩</span><small>Шаблони</small></button>
+    <button id="nav-history" class="nav-button" data-view="history" type="button"><span>🕘</span><small>Історія</small></button>
+    <button id="nav-settings" class="nav-button" data-view="settings" type="button"><span>⚙️</span><small>Налашт.</small></button>
+  </nav>
+
+  <dialog id="fieldDialog" class="modal">
+    <form method="dialog" class="modal-card" id="fieldForm">
+      <div class="modal-header"><h2 id="fieldDialogTitle">Поле</h2><button class="icon-button" value="cancel" aria-label="Закрити" type="submit">✕</button></div>
+      <input id="fieldIdInput" type="hidden">
+      <label class="field-label" for="fieldNameInput">Назва</label><input id="fieldNameInput" class="control" maxlength="80" required>
+      <label class="field-label" for="fieldTypeSelect">Тип</label><select id="fieldTypeSelect" class="control"><option value="select">Список</option><option value="text">Текст</option><option value="number">Цифровий лічильник</option></select>
+      <div id="fieldTextDefaultBlock"><label class="field-label" for="fieldTextDefaultInput">Глобальне значення за замовчуванням</label><textarea id="fieldTextDefaultInput" class="control" rows="3"></textarea></div>
+      <div id="fieldNumberBlock" class="stack hidden"><label class="field-label" for="fieldNumberDefaultInput">Глобальне число за замовчуванням</label><input id="fieldNumberDefaultInput" class="control" type="number" inputmode="decimal" placeholder="Порожньо"><label class="field-label" for="fieldNumberStepInput">Крок кнопок + / −</label><input id="fieldNumberStepInput" class="control" type="number" inputmode="decimal" min="0.000001" step="any" value="1"></div>
+      <div id="fieldValuesBlock" class="stack"><div class="section-heading inline"><h3>Значення</h3><button id="addFieldValueButton" class="button compact" type="button">Додати</button></div><div id="fieldValuesEditor" class="stack compact-stack"></div><label class="field-label" for="fieldSelectDefault">Глобальне значення за замовчуванням</label><select id="fieldSelectDefault" class="control"></select></div>
+      <div class="modal-actions"><button class="button" value="cancel" type="submit">Скасувати</button><button id="saveFieldButton" class="button primary" type="button">Зберегти</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="templateDialog" class="modal wide">
+    <form method="dialog" class="modal-card" id="templateForm">
+      <div class="modal-header"><h2 id="templateDialogTitle">Шаблон</h2><button class="icon-button" value="cancel" aria-label="Закрити" type="submit">✕</button></div>
+      <input id="templateIdInput" type="hidden">
+      <label class="field-label" for="templateNameInput">Назва</label><input id="templateNameInput" class="control" maxlength="80" required>
+      <div class="section-heading inline"><h3>Поля шаблону</h3></div><div id="templateFieldsEditor" class="stack compact-stack"></div>
+      <div class="add-row"><select id="templateAddFieldSelect" class="control"></select><button id="templateAddFieldButton" class="button" type="button">Додати поле</button></div>
+      <div class="modal-actions"><button class="button" value="cancel" type="submit">Скасувати</button><button id="saveTemplateButton" class="button primary" type="button">Зберегти</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
